@@ -29,10 +29,10 @@ export function useMessages() {
         { event: 'INSERT', schema: 'public', table: 'messages' },
         (payload) => {
           const incoming = payload.new as Message
-          setMessages((prev) =>
-            prev.some((message) => message.id === incoming.id)
-              ? prev
-              : [incoming, ...prev],
+          setMessages((previous) =>
+            previous.some((message) => message.id === incoming.id)
+              ? previous
+              : [incoming, ...previous],
           )
         },
       )
@@ -49,5 +49,46 @@ export function useMessages() {
     return error ? error.message : null
   }, [])
 
-  return { messages, loading, error, postMessage }
+  const editMessage = useCallback(async (id: string, content: string) => {
+    const { data, error } = await supabase
+      .from('messages')
+      .update({ content })
+      .eq('id', id)
+      .select('id')
+      .maybeSingle()
+
+    if (error) return error.message
+    if (!data) return 'Message not found or editing is not allowed.'
+
+    setMessages((previous) =>
+      previous.map((message) =>
+        message.id === id ? { ...message, content } : message,
+      ),
+    )
+    return null
+  }, [])
+
+  const deleteMessage = useCallback(async (id: string) => {
+    const { data, error } = await supabase
+      .from('messages')
+      .delete()
+      .eq('id', id)
+      .select('id')
+      .maybeSingle()
+
+    if (error) return error.message
+    if (!data) return 'Message not found or deleting is not allowed.'
+
+    setMessages((previous) => previous.filter((message) => message.id !== id))
+    return null
+  }, [])
+
+  return {
+    messages,
+    loading,
+    error,
+    postMessage,
+    editMessage,
+    deleteMessage,
+  }
 }

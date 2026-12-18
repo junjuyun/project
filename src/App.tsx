@@ -3,7 +3,14 @@ import MessageList from './components/MessageList'
 import { useMessages } from './hooks/useMessages'
 
 export default function App() {
-  const { messages, loading, error, postMessage } = useMessages()
+    const {
+    messages,
+    loading,
+    error,
+    postMessage,
+    editMessage,
+    deleteMessage,
+  } = useMessages()
 
   return (
     <div className='min-h-screen bg-slate-50'>
@@ -18,7 +25,13 @@ export default function App() {
 
       <main className='mx-auto max-w-2xl space-y-6 px-4 py-6'>
         <MessageForm onPost={postMessage} />
-        <MessageList messages={messages} loading={loading} error={error} />
+       <MessageList
+          messages={messages}
+          loading={loading}
+          error={error}
+          onEdit={editMessage}
+          onDelete={deleteMessage}
+        />
       </main>
     </div>
   )
